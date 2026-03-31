@@ -77,6 +77,27 @@
 
 ////////////////////////////////////////////////////////////////////////////////
 
+// This prints each 576-bit link in hex, which is much more readable than dumping 576 bits.
+template <int N>
+void printLinkArray(const std::string& label, ap_uint<576> (&links)[N]) {
+  std::cout << label << " (" << N << " links)" << std::endl;
+  for (int i = 0; i < N; ++i) {
+    std::cout << "  [" << i << "] = " << links[i].to_string(16) << std::endl;
+  }
+}
+
+void printLinkVector(const std::string& label, const std::vector<ap_uint<576>>& links) {
+  std::cout << label << " (" << links.size() << " links)" << std::endl;
+  for (size_t i = 0; i < links.size(); ++i) {
+    std::cout << "  [" << i << "] = " << links[i].to_string(16) << std::endl;
+  }
+}
+
+
+
+
+
+
 // Declare the Phase2L1CaloL1RCTEmulator class and its methods
 
 class Phase2L1CaloL1RCTEmulator : public edm::stream::EDProducer<> {
@@ -301,6 +322,13 @@ void Phase2L1CaloL1RCTEmulator::produce(edm::Event& iEvent, const edm::EventSetu
     std::vector<ap_uint<576>> link_in_SLR1_vec = cardsECAL[cc].getAx6(5, 10);
     std::vector<ap_uint<576>> link_in_SLR0_vec = cardsECAL[cc].getAx6(2, 15);
 
+    std::cout << "==================================================" << std::endl;
+    std::cout << "Card " << cc << " : IP1 INPUT LINKS" << std::endl;
+    printLinkVector("SLR3 input", link_in_SLR3_vec);
+    printLinkVector("SLR2 input", link_in_SLR2_vec);
+    printLinkVector("SLR1 input", link_in_SLR1_vec);
+    printLinkVector("SLR0 input", link_in_SLR0_vec);
+
     ap_uint<576>* link_in_SLR3 = &link_in_SLR3_vec[0];
     ap_uint<576>* link_in_SLR2 = &link_in_SLR2_vec[0];
     ap_uint<576>* link_in_SLR1 = &link_in_SLR1_vec[0];
@@ -317,6 +345,12 @@ void Phase2L1CaloL1RCTEmulator::produce(edm::Event& iEvent, const edm::EventSetu
     p2rctIP1_5x6::algo_top(link_in_SLR2, link_outIP1_SLR2);
     p2rctIP1_5x6::algo_top(link_in_SLR1, link_outIP1_SLR1);
     p2rctIP1_2x6::algo_top(link_in_SLR0, link_outIP1_SLR0);
+
+    std::cout << "Card " << cc << " : IP1 OUTPUT LINKS" << std::endl;
+    printLinkArray("SLR3 output", link_outIP1_SLR3);
+    printLinkArray("SLR2 output", link_outIP1_SLR2);
+    printLinkArray("SLR1 output", link_outIP1_SLR1);
+    printLinkArray("SLR0 output", link_outIP1_SLR0);
 
     // Reorganize links to be input links for IP21
     ap_uint<576> link_inIP21[p2rctIP1_5x6::N_OUTPUT_LINKS*3 + p2rctIP1_2x6::N_OUTPUT_LINKS];
